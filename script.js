@@ -245,32 +245,56 @@ document.addEventListener("DOMContentLoaded", function () {
 
 window.openModal = function (id) {
     const modal = document.getElementById(id);
-
     if (!modal) return;
+
+    if (id === "clipModal") {
+        modal.querySelectorAll("video").forEach(video => {
+            video.querySelectorAll("source").forEach(source => {
+                const original = source.getAttribute("data-original-src");
+                if (original) source.setAttribute("src", original);
+            });
+
+            const originalVideoSrc = video.getAttribute("data-original-src");
+            if (originalVideoSrc) video.setAttribute("src", originalVideoSrc);
+
+            video.load();
+        });
+    }
 
     modal.style.display = "block";
     document.body.style.overflow = "hidden";
 };
 
-function stopMusicModalAudio() {
-    const musicModal = document.getElementById("musicModal");
-    if (!musicModal) return;
+function stopModalMedia(modal) {
+    if (!modal) return;
 
-    musicModal.querySelectorAll("audio").forEach(audio => {
-        audio.pause();
-        audio.currentTime = 0;
+    modal.querySelectorAll("audio, video").forEach(media => {
+        try {
+            media.pause();
+            media.currentTime = 0;
+        } catch (error) {
+            console.warn("Impossible d'arrêter ce média :", error);
+        }
     });
 }
+
+/* ARRET DES MEDIAS AU CLIC SUR LE BOUTON DE FERMETURE */
+document.addEventListener("click", function (event) {
+    const closeButton = event.target.closest(".close");
+    if (!closeButton) return;
+
+    const modal = closeButton.closest(".modal");
+    if (!modal) return;
+
+    stopModalMedia(modal);
+}, true);
 
 window.closeModal = function (id) {
     const modal = document.getElementById(id);
 
     if (!modal) return;
 
-    if (id === "musicModal") {
-        stopMusicModalAudio();
-    }
-
+    stopModalMedia(modal);
     modal.style.display = "none";
 
     const visibleModal = Array.from(
@@ -283,31 +307,49 @@ window.closeModal = function (id) {
 };
 
 document.addEventListener("click", function (event) {
-
     if (!event.target.classList.contains("modal")) return;
 
-    if (event.target.id === "musicModal") {
-        stopMusicModalAudio();
-    }
-
+    stopModalMedia(event.target);
     event.target.style.display = "none";
-    document.body.style.overflow = "";
 
+    const visibleModal = Array.from(
+        document.querySelectorAll(".modal")
+    ).some(item => getComputedStyle(item).display !== "none");
+
+    if (!visibleModal) {
+        document.body.style.overflow = "";
+    }
 });
 
 document.addEventListener("keydown", function (event) {
-
     if (event.key !== "Escape") return;
 
     document.querySelectorAll(".modal").forEach(modal => {
-        if (modal.id === "musicModal") {
-            stopMusicModalAudio();
+        if (getComputedStyle(modal).display !== "none") {
+            stopModalMedia(modal);
+            modal.style.display = "none";
         }
-        modal.style.display = "none";
     });
 
     document.body.style.overflow = "";
 });
+
+/* FORMATION — UNE SEULE VIDEO EN LECTURE PAR CARTE */
+document.addEventListener("play", function (event) {
+    const currentVideo = event.target;
+
+    if (!(currentVideo instanceof HTMLVideoElement)) return;
+
+    const currentCard = currentVideo.closest(".modal");
+
+    if (!currentCard) return;
+
+    currentCard.querySelectorAll("video").forEach(video => {
+        if (video !== currentVideo) {
+            video.pause();
+        }
+    });
+}, true);
 
 
 /* ==================================================
@@ -449,4 +491,35 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     });
+});
+
+/* ==================================================
+   PREUVES ET TIKTOK — PAUSE AUTOMATIQUE AU DEFILEMENT
+================================================== */
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (!("IntersectionObserver" in window)) return;
+
+    const videosToObserve = document.querySelectorAll(
+        ".proof-videos video, #tiktokModal .modal-media-grid video, #clipModal .modal-media-grid video"
+    );
+
+    const videoObserver = new IntersectionObserver(function (entries) {
+
+        entries.forEach(function (entry) {
+
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.05) {
+                entry.target.pause();
+            }
+
+        });
+
+    }, {
+        threshold: [0, 0.05]
+    });
+
+    videosToObserve.forEach(function (video) {
+        videoObserver.observe(video);
+    });
+
 });
