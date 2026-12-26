@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://digittechbf.farma-test9.workers.dev/sitemap.xml
