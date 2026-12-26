@@ -13,3 +13,11 @@ Thumbs.db
 # Fichiers locaux
 server-local.log
 *.log
+
+# Sauvegardes locales du projet
+backup-*/
+sauvegarde-*/
+
+# Vidéos temporaires de conversion
+clip*_compatible.mp4
+clip*_final.mp4
