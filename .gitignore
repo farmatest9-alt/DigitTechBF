@@ -1,0 +1,15 @@
+backup-refonte-20261225-222036/
+h3
+i
+i,
+p
+*.bak
+*.backup*
+*.old
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Fichiers locaux
+server-local.log
+*.log
