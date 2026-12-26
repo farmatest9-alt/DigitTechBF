@@ -287,3 +287,127 @@ document.addEventListener("keydown", function (event) {
 
     document.body.style.overflow = "";
 });
+
+
+/* ==================================================
+   VIDEO IA — PAUSE AUTOMATIQUE HORS ECRAN
+================================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const videoModal = document.getElementById("videoModal");
+
+    if (!videoModal || !("IntersectionObserver" in window)) return;
+
+    const demoVideos = videoModal.querySelectorAll(".modal-media-grid video");
+
+    const videoObserver = new IntersectionObserver(function (entries) {
+
+        entries.forEach(function (entry) {
+
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.05) {
+                entry.target.pause();
+            }
+
+        });
+
+    }, {
+        threshold: [0, 0.05]
+    });
+
+    demoVideos.forEach(function (video) {
+        videoObserver.observe(video);
+    });
+
+});
+
+
+/* ==================================================
+   ACCUEIL — LECTURE ET PAUSE AUTOMATIQUES
+================================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const homeVideo = document.querySelector(".hero-media video");
+
+    if (!homeVideo) return;
+
+    homeVideo.muted = true;
+    homeVideo.playsInline = true;
+
+    function startHomeVideo() {
+        if (document.hidden) return;
+
+        homeVideo.play().catch(function (error) {
+            console.log("Lecture automatique en attente :", error);
+        });
+    }
+
+    if ("IntersectionObserver" in window) {
+
+        const homeVideoObserver = new IntersectionObserver(function (entries) {
+
+            entries.forEach(function (entry) {
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.05) {
+                    startHomeVideo();
+                } else {
+                    homeVideo.pause();
+                }
+
+            });
+
+        }, { threshold: [0, 0.05] });
+
+        homeVideoObserver.observe(homeVideo);
+
+    } else {
+        startHomeVideo();
+    }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            homeVideo.pause();
+        } else {
+            startHomeVideo();
+        }
+    });
+
+});
+
+/* ==================================================
+   ACCUEIL — ACTIVATION DU SON
+================================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const video = document.querySelector(".hero-media video");
+    const button = document.querySelector(".video-audio-toggle");
+
+    if (!video || !button) return;
+
+    button.addEventListener("click", async function () {
+
+        if (video.muted) {
+            video.muted = false;
+            video.volume = 1;
+
+            try {
+                await video.play();
+                button.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> Couper le son';
+                button.setAttribute("aria-pressed", "true");
+            } catch (error) {
+                video.muted = true;
+                button.innerHTML = '<i class="fa-solid fa-volume-high"></i> Activer le son';
+                button.setAttribute("aria-pressed", "false");
+            }
+
+        } else {
+            video.muted = true;
+            button.innerHTML = '<i class="fa-solid fa-volume-high"></i> Activer le son';
+            button.setAttribute("aria-pressed", "false");
+        }
+
+    });
+
+});

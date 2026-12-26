@@ -4153,3 +4153,64 @@ a {
   }
 }
 
+
+
+/* ==================================================
+   VIDEO IA — ESPACEMENT DES BOUTONS
+================================================== */
+
+#videoModal .video-tiktok-more {
+    margin: 24px 0 34px;
+}
+
+#videoModal .video-tiktok-more p {
+    margin-bottom: 14px;
+}
+
+#videoModal .modal-cta {
+    display: inline-flex;
+    margin-top: 0;
+}
+
+
+/* ==================================================
+   ACCUEIL — BOUTON ACTIVER LE SON
+================================================== */
+
+#accueil .video-container,
+.hero-media .video-container {
+    position: relative;
+}
+
+.video-audio-toggle {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 17px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 30px;
+    background: rgba(16,47,104,.92);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,.2);
+}
+
+.video-audio-toggle:active {
+    transform: scale(.97);
+}
+
+@media (max-width: 768px) {
+    .video-audio-toggle {
+        right: 9px;
+        bottom: 9px;
+        padding: 10px 13px;
+        font-size: 12px;
+    }
+}
