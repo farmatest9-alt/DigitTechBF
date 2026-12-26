@@ -252,10 +252,24 @@ window.openModal = function (id) {
     document.body.style.overflow = "hidden";
 };
 
+function stopMusicModalAudio() {
+    const musicModal = document.getElementById("musicModal");
+    if (!musicModal) return;
+
+    musicModal.querySelectorAll("audio").forEach(audio => {
+        audio.pause();
+        audio.currentTime = 0;
+    });
+}
+
 window.closeModal = function (id) {
     const modal = document.getElementById(id);
 
     if (!modal) return;
+
+    if (id === "musicModal") {
+        stopMusicModalAudio();
+    }
 
     modal.style.display = "none";
 
@@ -272,6 +286,10 @@ document.addEventListener("click", function (event) {
 
     if (!event.target.classList.contains("modal")) return;
 
+    if (event.target.id === "musicModal") {
+        stopMusicModalAudio();
+    }
+
     event.target.style.display = "none";
     document.body.style.overflow = "";
 
@@ -282,6 +300,9 @@ document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
 
     document.querySelectorAll(".modal").forEach(modal => {
+        if (modal.id === "musicModal") {
+            stopMusicModalAudio();
+        }
         modal.style.display = "none";
     });
 
@@ -410,4 +431,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+});
+
+/* MUSIQUE IA — UN SEUL AUDIO À LA FOIS */
+document.addEventListener("DOMContentLoaded", function () {
+    const musicModal = document.getElementById("musicModal");
+    if (!musicModal) return;
+
+    const audioPlayers = musicModal.querySelectorAll("audio");
+
+    audioPlayers.forEach(function (currentAudio) {
+        currentAudio.addEventListener("play", function () {
+            audioPlayers.forEach(function (otherAudio) {
+                if (otherAudio !== currentAudio) {
+                    otherAudio.pause();
+                }
+            });
+        });
+    });
 });
